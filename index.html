@@ -1,4 +1,53 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Hosmë.</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F8F9FA;color:#64748B;font-family:Inter,"Noto Sans JP",-apple-system,"Hiragino Sans",sans-serif;font-size:15px}</style></head>
-<body><p>Hosmë.</p></body></html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<title>清掃レポート｜Hosmë.</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#F8F9FA; }
+  body { font-family: Inter, "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; color:#1F2937; }
+  #f { position:fixed; inset:0; width:100%; height:100%; border:0; display:block; background:#F8F9FA; }
+  #msg { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:24px; text-align:center; font-size:15px; line-height:1.7; color:#64748B; }
+  #msg b { color:#1F2937; font-size:16px; }
+  .sp { width:28px; height:28px; border-radius:50%; border:3px solid #E2E8F0; border-top-color:#EA5A4B; animation:r .8s linear infinite; }
+  @keyframes r { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .sp { animation:none; } }
+</style>
+</head>
+<body>
+<div id="msg" role="status" aria-live="polite"><div class="sp" aria-hidden="true"></div><span>読み込んでいます…</span></div>
+<script>
+(function () {
+  // 本番のアプリ
+  var APP = 'https://script.google.com/macros/s/AKfycbyqr1fa5ynxibIPu7q-i4CXZAO03RNbmceKOobf0pFiEFyBXm4laOlPlTT8Jr3TA-zt/exec';
+  var q = new URLSearchParams(location.search);
+  var o = q.get('o') || '';
+  var msg = document.getElementById('msg');
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(o)) {
+    msg.innerHTML = '<b>URLが無効です</b><span>LINEで「レポート」と送ると、正しいURLが届きます。</span>';
+    return;
+  }
+  var p = new URLSearchParams();
+  p.set('o', o);
+  var ph = q.get('ph') || '';
+  var view = q.get('view') || '';
+  var tab = q.get('tab') || '';
+  if (ph && /^[A-Za-z0-9_.:-]{1,80}$/.test(ph)) p.set('ph', ph);
+  else if (view === 'photo') p.set('view', 'photo');
+  if (tab === 'after' || tab === 'before') p.set('tab', tab);
+  var f = document.createElement('iframe');
+  f.id = 'f';
+  f.title = (p.has('ph') || p.has('view')) ? '清掃写真' : '清掃レポート';
+  f.allow = 'clipboard-write';
+  f.referrerPolicy = 'no-referrer';
+  f.addEventListener('load', function () { msg.style.display = 'none'; });
+  f.src = APP + '?' + p.toString();
+  document.body.appendChild(f);
+})();
+</script>
+</body>
+</html>
