@@ -27,6 +27,7 @@
   var q = new URLSearchParams(location.search);
   var o = q.get('o') || '';
   var msg = document.getElementById('msg');
+  window.addEventListener('message', function (e) { if (e.data && e.data.hosme === 'ready' && !window.__ready) window.__ready = Math.round(performance.now()); });
   if (!/^[A-Za-z0-9_-]{8,64}$/.test(o)) {
     msg.innerHTML = '<b>URLが無効です</b><span>LINEで「レポート」と送ると、正しいURLが届きます。</span>';
     return;
@@ -39,6 +40,7 @@
   if (ph && /^[A-Za-z0-9_.:-]{1,80}$/.test(ph)) p.set('ph', ph);
   else if (view === 'photo') p.set('view', 'photo');
   if (tab === 'after' || tab === 'before') p.set('tab', tab);
+  if (q.get('noinit') === '1') p.set('noinit', '1'); // 読み込み時間の比較計測用
   var f = document.createElement('iframe');
   f.id = 'f';
   f.title = (p.has('ph') || p.has('view')) ? '清掃写真' : '清掃レポート';
